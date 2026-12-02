@@ -1,0 +1,32 @@
+/* Task2/style.css */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #0ac461;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background-color: #d412124b;
+  padding: 24px 32px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  max-width: 480px;
+  width: 100%;
+}
+
+h1 {
+  text-align: center;
+  color: #cd9b2e;
+  font-size: 22px;
+}
+
+p {
+  font-size: 14px;
+  color: #422bb6;
+  margin: 10px 0;
+  line-height: 1.5;
+}

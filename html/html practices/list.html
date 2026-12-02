@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>my todo list</title>
+    <style>
+        .box {
+            width: 300px;
+            height: 450px;
+            border: 2px soli blue;
+            border-radius: 10px;
+            background: lightcoral;
+            padding: 15px;
+            position: center;
+        }
+        h1{text-align: center;
+            margin:0;
+            padding:15px;
+            border-bottom:2px solid blue;
+            font-size: 30px;
+        }
+        .todo-card{
+            background:black;
+            width:80%;
+            margin:25px auto;
+            border:2px solid blue;
+            border-radius:8px;
+            text-align:center;
+        }
+        h3{
+            margin:0;
+            padding:15px;
+            border-bottom:2px solid blue;
+            font-size: 20px;
+        }
+        ol{
+            margin:0;
+            padding:15px;
+            text-align: left;
+            font-size: 20px;
+        }
+        li{
+            border:1px solid blue;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: radius 4px;
+        }
+        .add-btn {width: 30px;
+            height: 45px;
+            border-radius: 50%;
+            border:2px solid blue;
+            background:red;
+            font-size: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>my todo list</h1>
+        <h3> today todo</h3>
+        <ol type="A">
+            <li>write css</li>
+            <li>design HTML</li>
+            <li>learn javascript</li>
+        </ol>
+        <button class="clear-btn">clear</button>
+    </div>
+    <botton class="add-btn">+</botton>
+</body>
+</html>
