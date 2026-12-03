@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>1-Bit Floyd-Steinberg Pixel Assembly</title>
+  <style>
+    body {
+      background: #000;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    canvas {
+      image-rendering: pixelated;
+      max-width: 95vw;
+      max-height: 95vh;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  const img = new Image();
+  img.src = 'muzan.jpg';
+
+  img.onload = () => {
+    // 1. Keep exact aspect ratio at crisp 480px width
+    const W = 480;
+    const H = Math.round(W * (img.height / img.width));
+    canvas.width = W;
+    canvas.height = H;
+    canvas.style.width = (W * 2) + 'px';
+    canvas.style.height = (H * 2) + 'px';
+
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = H;
+    const offCtx = off.getContext('2d');
+    offCtx.drawImage(img, 0, 0, W, H);
+    const src = offCtx.getImageData(0, 0, W, H).data;
+
+    // 2. Convert to grayscale & auto-stretch contrast with gamma lift
+    const lum = new Float32Array(W * H);
+    let minL = 255, maxL = 0;
+
+    for (let i = 0; i < W * H; i++) {
+      const idx = i * 4;
+      const g = 0.299 * src[idx] + 0.587 * src[idx + 1] + 0.114 * src[idx + 2];
+      lum[i] = g;
+      if (g < minL) minL = g;
+      if (g > maxL) maxL = g;
+    }
+
+    const range = Math.max(1, maxL - minL);
+    for (let i = 0; i < W * H; i++) {
+      let norm = (lum[i] - minL) / range;
+      lum[i] = Math.pow(norm, 0.88) * 255;
+    }
+
+    // 3. Floyd-Steinberg Error-Diffusion Dithering (true photographic 1-bit detail)
+    const particles = [];
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const oldPixel = lum[i];
+        const newPixel = oldPixel > 127 ? 255 : 0;
+        const err = oldPixel - newPixel;
+
+        if (x + 1 < W)              lum[i + 1]     += err * (7 / 16);
+        if (x - 1 >= 0 && y + 1 < H) lum[i + W - 1] += err * (3 / 16);
+        if (y + 1 < H)              lum[i + W]     += err * (5 / 16);
+        if (x + 1 < W && y + 1 < H) lum[i + W + 1] += err * (1 / 16);
+
+        if (newPixel === 255) {
+          particles.push({
+            tx: x,
+            ty: y,
+            x: Math.random() * W,
+            y: Math.random() * H,
+            delay: (x / W) * 0.4 + Math.random() * 0.3
+          });
+        }
+      }
+    }
+
+    // 4. Animate every white pixel smoothly into its exact position
+    function animate() {
+      const frame = ctx.createImageData(W, H);
+      const data = frame.data;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        if (p.delay > 0) {
+          p.delay -= 0.016;
+        } else {
+          p.x += (p.tx - p.x) * 0.14;
+          p.y += (p.ty - p.y) * 0.14;
+          if (Math.abs(p.tx - p.x) < 0.15) p.x = p.tx;
+          if (Math.abs(p.ty - p.y) < 0.15) p.y = p.ty;
+        }
+
+        const px = Math.round(p.x);
+        const py = Math.round(p.y);
+
+        if (px >= 0 && px < W && py >= 0 && py < H) {
+          const idx = (py * W + px) * 4;
+          data[idx] = 255;
+          data[idx + 1] = 255;
+          data[idx + 2] = 255;
+          data[idx + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(frame, 0, 0);
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  };
+</script>
+
+</body>
+</html>
